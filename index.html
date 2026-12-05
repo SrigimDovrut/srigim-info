@@ -352,6 +352,7 @@ ul.rules li::before{border-radius:2px;transform:rotate(12deg);background:var(--g
     <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></symbol>
     <symbol id="i-shirt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3 3 5.8l1.8 4.2 2.7-1V21h9V9l2.7 1L21 5.8 15.5 3a3.5 3.5 0 0 1-7 0z"/></symbol>
     <symbol id="i-dumbbell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></symbol>
+    <symbol id="i-basket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18l-2 10H5L3 10z"/><path d="M8 10l4-6 4 6"/><path d="M9 14v3M15 14v3M12 14v3"/></symbol>
     <symbol id="i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2.5 3.5h3l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21.5 8H6.6"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
     <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
@@ -489,9 +490,9 @@ function mdToHtml(src){
   return out.join("\n");
 }
 
-const ICONS = {clubs:"i-star",market:"i-cart",events:"i-cal",waste:"i-leaf",buildings:"i-home",gym:"i-blocks",library:"i-book",public:"i-tree",safety:"i-shield",dogs:"i-dog",group:"i-chat",post:"i-mail",contacts:"i-phone",shrigrush:"i-shirt",fitness:"i-dumbbell"};
+const ICONS = {clubs:"i-star",market:"i-cart",events:"i-cal",waste:"i-leaf",buildings:"i-home",gym:"i-blocks",library:"i-book",public:"i-tree",safety:"i-shield",dogs:"i-dog",group:"i-chat",post:"i-mail",contacts:"i-phone",shrigrush:"i-shirt",fitness:"i-dumbbell",yekev:"i-basket"};
 const SNAME = {fitness:"חדר הכושר",shrigrush:"השריגרוש",market:"הסופר",post:"חלוקת דואר",gym:"ג׳ימבורי"};
-const SHORT = {market:"הסופר",events:"אירועים",waste:"פסולת וגזם",public:"גני משחקים",safety:"בטיחות וחירום",group:"קבוצת הקהילה",library:"ספרייה",gym:"ג׳ימבורי",post:"דואר",buildings:"מבני ציבור",contacts:"אנשי קשר",clubs:"חוגים",dogs:"כלבים",shrigrush:"השריגרוש",fitness:"חדר כושר"};
+const SHORT = {market:"הסופר",events:"אירועים",waste:"פסולת וגזם",public:"גני משחקים",safety:"בטיחות וחירום",group:"קבוצת הקהילה",library:"ספרייה",gym:"ג׳ימבורי",post:"דואר",buildings:"מבני ציבור",contacts:"אנשי קשר",clubs:"חוגים",dogs:"כלבים",shrigrush:"השריגרוש",fitness:"חדר כושר",yekev:"שוק סוף היקב"};
 const DAYS = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
 const pad = n => String(n).padStart(2,"0");
 const fmt = d => `יום ${DAYS[d.getDay()]}, ${d.getDate()}.${d.getMonth()+1}`;
