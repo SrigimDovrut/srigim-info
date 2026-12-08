@@ -724,6 +724,13 @@ function render({settings,sections}){
     body.querySelectorAll("ul").forEach(u=>u.classList.add("rules"));
     body.querySelectorAll("ol").forEach(o=>o.classList.add("steps"));
     body.querySelectorAll("table").forEach(t=>t.classList.add("tbl"));
+    body.querySelectorAll("table").forEach(t=>{ // שינויים חד-פעמיים שעברו נעלמים
+      const hs=[...t.querySelectorAll("thead th")].map(th=>th.textContent.trim());
+      const iD=hs.indexOf("תאריך"); if(iD<0||!hs.includes("שעות")||hs.includes("אירוע")) return;
+      const today=dayOnly(israelNow());
+      t.querySelectorAll("tbody tr").forEach(tr=>{ const m=(tr.children[iD]?.textContent||"").match(/(\d{1,2})[./](\d{1,2})[./](\d{4})/); if(m && new Date(+m[3],+m[2]-1,+m[1])<today) tr.remove(); });
+      if(!t.querySelector("tbody tr")){ const prev=t.previousElementSibling; if(prev && prev.tagName==="H3" && /שינוי/.test(prev.textContent)) prev.remove(); t.remove(); }
+    });
     body.querySelectorAll("blockquote").forEach(b=>{ const d=document.createElement("div"); d.className="note"; d.innerHTML=b.innerHTML; b.replaceWith(d); });
     body.querySelectorAll("a[href^='http'],a[href$='.pdf']").forEach(a=>{a.target="_blank";a.rel="noopener";});
     const first=body.firstElementChild; if(first && first.tagName==="P") first.classList.add("lead");
@@ -841,10 +848,26 @@ function scheduleOf(sec){
   });
   return slots;
 }
-function statusOf(slots,now){
+/* שינויים חד-פעמיים: טבלה עם עמודות "תאריך" ו"שעות" (בלי עמודת "אירוע"). "אין"/"סגור" = סגור באותו יום */
+const dkey=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+function overridesOf(sec){
+  const ov={}; let iD=-1, iH=-1;
+  sec.body.split("\n").filter(l=>/^\s*\|/.test(l)).forEach(l=>{
+    if(/^[\s:|-]+$/.test(l.replace(/\|/g,""))) return;
+    const cells=l.trim().replace(/^\||\|$/g,"").split("|").map(c=>c.trim());
+    const hd=cells.indexOf("תאריך"), hh=cells.indexOf("שעות");
+    if(hd>=0){ iD=(hh>=0&&!cells.includes("אירוע"))?hd:-1; iH=hh; return; }
+    if(iD<0) return;
+    const m=(cells[iD]||"").match(/(\d{1,2})[./](\d{1,2})[./](\d{4})/); if(!m) return;
+    const k=`${+m[3]}-${+m[2]}-${+m[1]}`;
+    ov[k]=[...(cells[iH]||"").matchAll(/(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})/g)].map(r=>[toMin(r[1]),toMin(r[2])]);
+  });
+  return ov;
+}
+function statusOf(slots,now,ov){
   const day=now.getDay(), mins=now.getHours()*60+now.getMinutes();
   const raw=slots;
-  const forDay=dd=>resolveSlots(raw.filter(s=>s[0]===dd),dateForDay(now,dd));
+  const forDay=dd=>{ const dt=dateForDay(now,dd); const o=ov&&ov[dkey(dt)]; if(o) return o.map(r=>[dd,r[0],r[1]]); return resolveSlots(raw.filter(s=>s[0]===dd),dt); };
   const todays=forDay(day);
   const special=todays.find(s=>s[1]<0);
   slots=[]; for(let k=0;k<7;k++) forDay(k).filter(s=>s[1]>=0).forEach(s=>slots.push(s));
@@ -866,7 +889,7 @@ let SCHEDULES=[];
 // פרקים עם שעות שלא מוצגים בכרטיס "מה פעיל עכשיו / בקרוב" (רק בתג בכותרת הפרק)
 const HIDE_FROM_NOW=new Set(["fitness"]);
 function buildSchedules(sections){
-  SCHEDULES=sections.map(s=>({id:s.id,name:SNAME[s.id]||SHORT[s.id]||s.title,slots:scheduleOf(s),caveat:/רק כשאין אירוע/.test(s.body)})).filter(x=>x.slots.length);
+  SCHEDULES=sections.map(s=>({id:s.id,name:SNAME[s.id]||SHORT[s.id]||s.title,slots:scheduleOf(s),ov:overridesOf(s),caveat:/רק כשאין אירוע/.test(s.body)})).filter(x=>x.slots.length);
 }
 function tick(){
   const now=israelNow();
@@ -874,7 +897,7 @@ function tick(){
   if(c) c.textContent=`🕒 ${fmt(now)} · ${pad(now.getHours())}:${pad(now.getMinutes())}`;
   const list=document.getElementById("openList"); if(list) list.innerHTML="";
   SCHEDULES.forEach(x=>{
-    const st=statusOf(x.slots,now);
+    const st=statusOf(x.slots,now,x.ov);
     let txt=st.text; if(st.open && x.caveat && (st.day===5||st.day===6)) txt+=" (כשאין אירוע)";
     const sum=document.querySelector(`#${x.id} summary`);
     if(sum){
