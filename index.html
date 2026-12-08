@@ -333,6 +333,10 @@ ul.rules li::before{border-radius:2px;transform:rotate(12deg);background:var(--g
 }
 .ev img.poster{display:block;width:100%;max-height:240px;object-fit:cover;border-radius:12px;margin:10px 0 0}
 .body h4{font-size:15.5px;margin:18px 0 6px;font-weight:700;color:var(--navy)}
+.alert.notice{background:var(--surface);color:var(--ink);border:2px solid var(--frame);box-shadow:var(--shadow)}
+.alert.notice .alert-ic{background:var(--navy);animation:none;font-family:Georgia,serif;font-style:italic}
+.alert.notice .alert-title{color:var(--navy)}
+.alert.notice .alert-x{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -685,7 +689,12 @@ function showAlert(sec){
   const box=document.getElementById("urgentBox"); if(!box) return;
   if(!sec){ box.classList.add("hidden"); return; }
   let body=sec.body.replace(/<!--[\s\S]*?-->/g,"");
-  let until=null;
+  let until=null, kind="urgent";
+  body=body.replace(/^\s*סוג:\s*(.+)$/m,(m,v)=>{ if(/עדכון/.test(v)) kind="notice"; return ""; });
+  box.classList.toggle("notice",kind==="notice");
+  box.setAttribute("role",kind==="notice"?"status":"alert");
+  box.querySelector(".alert-title").textContent=kind==="notice"?"עדכון":"הודעה דחופה";
+  box.querySelector(".alert-ic").textContent=kind==="notice"?"i":"!";
   body=body.replace(/^\s*בתוקף עד:\s*(.+)$/m,(m,v)=>{
     const d=v.match(/(\d{1,2})[./](\d{1,2})[./](\d{2,4})(?:\D+(\d{1,2}):(\d{2}))?/);
     if(d){ const y=+d[3]<100?2000+ +d[3]:+d[3]; until=new Date(y,+d[2]-1,+d[1],d[4]?+d[4]:23,d[5]?+d[5]:59); }
